@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1E2420">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="บิลเงินสด">
+<link rel="manifest" href="manifest.json">
+<title>บิลเงินสด</title>
+<style>
+:root{--counter:#1E2420;--paper:#FBFAF3;--ink:#20211C;--soft:#78766A;--line:#D8D5C6;--return:#B4392E;--ok:#3C6E52}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{min-height:100vh;background:radial-gradient(circle at 15% 0%,rgba(255,255,255,.04),transparent 45%),var(--counter);font-family:system-ui,-apple-system,"Noto Sans Thai",sans-serif;color:var(--ink);padding:22px 12px 40px;display:flex;flex-direction:column;align-items:center}
+.roll{width:100%;max-width:380px}.zig{height:12px;background:linear-gradient(135deg,var(--paper) 50%,transparent 50%),linear-gradient(45deg,var(--paper) 50%,transparent 50%);background-size:14px 12px; background-position:0 0; background-repeat:repeat-x}
+.zig.bottom{transform:rotate(180deg)}
+.sheet{background:var(--paper);padding:20px 18px 18px;box-shadow:0 18px 42px #0007;position:relative}
+.brand{text-align:center}.brand input,.meta input,table input,.note textarea,.sign input,.discount{font-family:inherit}
+.brand input{width:100%;border:0;background:transparent;outline:0;text-align:center;color:var(--ink);font-size:20px;font-weight:700}.brand .addr{font-size:12px;font-weight:400;margin-top:3px}.brand input::placeholder,table input::placeholder,.note textarea::placeholder{color:#b9b5a6}
+.tag{display:inline-block;margin-top:9px;padding:4px 0;border-top:1px dashed var(--line);border-bottom:1px dashed var(--line);font-size:11px;letter-spacing:.12em;color:var(--soft)}
+.meta{display:flex;justify-content:space-between;gap:8px;margin-top:12px;font-size:12px;color:var(--soft)}.meta input{width:82px;border:0;border-bottom:1px dotted var(--line);background:transparent;outline:0}
+.rule{border:0;border-top:1px dashed var(--line);margin:13px 0 8px}.solid{border-top:1.5px solid var(--ink)}
+.section-label{font-size:11px;color:var(--soft);margin:11px 0 4px;font-weight:700}.returns{color:var(--return)}
+table{width:100%;border-collapse:collapse;font-size:12px}th{font-size:10px;color:var(--soft);font-weight:600;text-align:left;padding:0 2px 5px;border-bottom:1px solid var(--line)}th.num,td.num{text-align:right}td{padding:5px 2px;vertical-align:bottom}
+table input{border:0;border-bottom:1px dotted var(--line);background:transparent;outline:0;width:100%;padding:2px 1px;font-size:12px}input.qty,input.price{text-align:right}
+.amount{text-align:right;white-space:nowrap;font-weight:700}.return-row .amount{color:var(--return)}
+.rm{background:none;border:0;color:#aaa;font-size:14px;padding:0 2px}
+.add-btn,.toolbar button{font-family:inherit;cursor:pointer}.add-btn{margin-top:7px;width:100%;background:none;border:1px dashed var(--line);color:var(--soft);padding:8px;font-size:11px}
+.totals{margin-top:9px}.t-line{display:flex;justify-content:space-between;padding:3px 0;font-size:12.5px}.negative .val{color:var(--return)}.discount{border:0;border-bottom:1px dotted var(--line);background:transparent;outline:0;text-align:right;width:80px}
+.net{margin-top:9px;display:flex;justify-content:space-between;border-top:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);padding:9px 0}.net label{font-weight:800}.net .val{font-size:20px;font-weight:800}
+.note{margin-top:15px}.note label{display:block;font-size:11px;color:var(--soft);font-weight:700;margin-bottom:3px}.note textarea{width:100%;min-height:40px;resize:vertical;border:0;border-bottom:1px dotted var(--line);background:transparent;outline:0;font-size:12px}
+.sign{margin-top:20px;text-align:center;font-size:10px;color:var(--soft)}.sign-line{height:27px;border-bottom:1px dotted var(--line)}.sign input{width:100%;height:100%;border:0;background:transparent;outline:0;text-align:center;font-size:12px}
+.thanks{text-align:center;margin-top:17px;font-size:10px;letter-spacing:.12em;color:var(--soft)}.barcode{margin:7px auto 0;height:24px;width:70%;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 3px,var(--ink) 3px 4px,transparent 4px 7px)}
+.toolbar{max-width:380px;width:100%;display:flex;gap:8px;margin-top:15px}.toolbar button{flex:1;padding:12px 7px;border-radius:5px;font-weight:700;font-size:13px}.new{background:transparent;color:#d7ddd4;border:1px solid #495048}.print{background:var(--ok);color:#fff;border:0}.install{display:none;background:#c6a24e;color:#20211c;border:0}.hint{color:#9aa39b;font-size:10px;text-align:center;margin-top:9px;max-width:380px}
+@media print{body{background:#fff;padding:0}.toolbar,.hint,.install,.zig{display:none!important}.roll{max-width:100%}.sheet{box-shadow:none;padding:6mm 8mm}@page{size:80mm auto;margin:4mm}}
+</style>
+</head>
+<body>
+<div class="roll"><div class="zig"></div><div class="sheet">
+<div class="brand"><input id="shopName" placeholder="ชื่อร้าน"><input id="shopAddr" class="addr" placeholder="ที่อยู่ / เบอร์โทรศัพท์"><div class="tag">ใบเสร็จรับเงิน / บิลเงินสด</div></div>
+<div class="meta"><div>เลขที่ <input id="billNo" placeholder="0001"></div><div>วันที่ <input id="billDate" type="date"></div></div>
+<hr class="rule solid">
+<div class="section-label">รายการสินค้า</div>
+<table><thead><tr><th style="width:16px"></th><th>รายการ</th><th class="num" style="width:38px">จน.</th><th class="num" style="width:58px">ราคา</th><th class="num" style="width:65px">รวม</th><th style="width:16px"></th></tr></thead><tbody id="itemsBody"></tbody></table>
+<button class="add-btn" id="addItemBtn">+ เพิ่มรายการ</button>
+<div class="section-label returns">↩ รายการคืนสินค้า</div>
+<table><tbody id="returnsBody"></tbody></table>
+<button class="add-btn" id="addReturnBtn">+ เพิ่มรายการคืนสินค้า</button>
+<hr class="rule">
+<div class="totals"><div class="t-line"><label>รวมเงิน</label><span class="val" id="subtotalVal">0.00</span></div><div class="t-line negative"><label>หักคืนสินค้า</label><span class="val" id="returnsVal">-0.00</span></div><div class="t-line"><label>ส่วนลด</label><input id="discountInput" class="discount" type="number" inputmode="decimal" placeholder="0" min="0" step="any"></div></div>
+<div class="net"><label>ยอดสุทธิ</label><span class="val" id="netVal">0.00</span></div>
+<div class="note"><label>เพิ่มเติม</label><textarea id="noteInput" placeholder="หมายเหตุเพิ่มเติม..."></textarea></div>
+<div class="sign"><div class="sign-line"><input id="signerName" placeholder="ชื่อผู้ขาย/ผู้รับเงิน"></div><span>ผู้ขาย / ผู้รับเงิน</span></div>
+<div class="thanks">ขอบคุณที่อุดหนุน<div class="barcode"></div></div>
+</div><div class="zig bottom"></div></div>
+<div class="toolbar"><button class="new" id="newBillBtn">＋ สร้างบิลใหม่</button><button class="print" id="printBtn">🖨 พิมพ์ / PDF</button><button class="install" id="installBtn">＋ ติดตั้งแอป</button></div>
+<div class="hint">เพิ่มลงหน้าจอมือถือได้ • ทำงานออฟไลน์หลังเปิดครั้งแรก</div>
+<script>
+const itemsBody=document.getElementById('itemsBody');
+const returnsBody=document.getElementById('returnsBody');
+const subtotalVal=document.getElementById('subtotalVal');
+const returnsVal=document.getElementById('returnsVal');
+const netVal=document.getElementById('netVal');
+const discountInput=document.getElementById('discountInput');
+const billNoInput=document.getElementById('billNo');
+const noteInput=document.getElementById('noteInput');
+const signerInput=document.getElementById('signerName');
+const shopNameInput=document.getElementById('shopName');
+const shopAddrInput=document.getElementById('shopAddr');
+const billDateInput=document.getElementById('billDate');
+
+let billHistory=[];
+let workingDraft=null;
+
+function fmt(n){
+  return (isNaN(n)?0:n).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+
+function makeRow(body,isReturn){
+  const tr=document.createElement('tr');
+  if(isReturn) tr.classList.add('return-row');
+  tr.innerHTML=`
+    <td></td>
+    <td><input class="desc" placeholder="${isReturn?'สินค้าที่คืน':'ชื่อสินค้า / บริการ'}"></td>
+    <td class="num"><input class="qty" type="number" inputmode="decimal" placeholder="0" min="0" step="any"></td>
+    <td class="num"><input class="price" type="number" inputmode="decimal" placeholder="0" min="0" step="any"></td>
+    <td class="num amount">${isReturn?'-0.00':'0.00'}</td>
+    <td><button class="rm" type="button" title="ลบรายการ">✕</button></td>`;
+  body.appendChild(tr);
+  const qty=tr.querySelector('.qty');
+  const price=tr.querySelector('.price');
+  function calc(){
+    const amount=(parseFloat(qty.value)||0)*(parseFloat(price.value)||0);
+    tr.querySelector('.amount').textContent=(isReturn?'-':'')+fmt(amount);
+    recalcTotals();
+  }
+  qty.addEventListener('input',calc);
+  price.addEventListener('input',calc);
+  tr.querySelector('.rm').addEventListener('click',()=>{tr.remove();recalcTotals();});
+}
+
+function rowSum(body){
+  let sum=0;
+  body.querySelectorAll('tr').forEach(tr=>{
+    sum+=(parseFloat(tr.querySelector('.qty').value)||0)*(parseFloat(tr.querySelector('.price').value)||0);
+  });
+  return sum;
+}
+
+function recalcTotals(){
+  const sub=rowSum(itemsBody);
+  const returned=rowSum(returnsBody);
+  const discount=parseFloat(discountInput.value)||0;
+  subtotalVal.textContent=fmt(sub);
+  returnsVal.textContent='-'+fmt(returned);
+  netVal.textContent=fmt(Math.max(sub-returned-discount,0));
+}
+
+function serializeRows(body){
+  return Array.from(body.querySelectorAll('tr')).map(tr=>({
+    desc:tr.querySelector('.desc').value,
+    qty:tr.querySelector('.qty').value,
+    price:tr.querySelector('.price').value
+  }));
+}
+
+function captureCurrentBill(){
+  return {
+    billNo:billNoInput.value,
+    billDate:billDateInput.value,
+    shopName:shopNameInput.value,
+    shopAddr:shopAddrInput.value,
+    items:serializeRows(itemsBody),
+    returns:serializeRows(returnsBody),
+    discount:discountInput.value,
+    note:noteInput.value,
+    signer:signerInput.value,
+    netText:netVal.textContent
+  };
+}
+
+function buildRows(body,rows,isReturn){
+  body.innerHTML='';
+  (rows||[]).forEach(r=>{
+    makeRow(body,isReturn);
+    const tr=body.lastElementChild;
+    tr.querySelector('.desc').value=r.desc||'';
+    tr.querySelector('.qty').value=r.qty||'';
+    tr.querySelector('.price').value=r.price||'';
+  });
+}
+
+function loadBill(data){
+  billNoInput.value=data.billNo||'';
+  billDateInput.value=data.billDate||'';
+  shopNameInput.value=data.shopName||'';
+  shopAddrInput.value=data.shopAddr||'';
+  buildRows(itemsBody,data.items,false);
+  buildRows(returnsBody,data.returns,true);
+  discountInput.value=data.discount||'';
+  noteInput.value=data.note||'';
+  signerInput.value=data.signer||'';
+  recalcTotals();
+}
+
+function renderHistory(){
+  const toggle=document.getElementById('historyToggle');
+  const panel=document.getElementById('historyPanel');
+  toggle.style.display=billHistory.length?'block':'none';
+  document.getElementById('historyCount').textContent=billHistory.length;
+  if(!billHistory.length){
+    panel.innerHTML='<div style="text-align:center;color:var(--ink-soft);font-size:11.5px;padding:10px;">ยังไม่มีบิลก่อนหน้า</div>';
+    return;
+  }
+  panel.innerHTML='';
+  billHistory.slice().reverse().forEach((bill,revIdx)=>{
+    const idx=billHistory.length-1-revIdx;
+    const row=document.createElement('div');
+    row.style.cssText='display:flex;justify-content:space-between;align-items:center;padding:8px 6px;border-bottom:1px dashed var(--line);font-size:12px;gap:8px;';
+    row.innerHTML=`
+      <div style="line-height:1.5">
+        <b style="font-family:'Chakra Petch',sans-serif;color:var(--ok);display:block">${bill.shopName||'ไม่ระบุชื่อร้าน'}</b>
+        เลขที่ ${bill.billNo||'-'} · ${bill.billDate||'-'}<br>
+        <span style="color:var(--ok);font-weight:600">${bill.netText} บาท</span>
+      </div>
+      <div style="display:flex;gap:6px">
+        <button type="button" class="view" style="background:none;border:1px solid var(--line);padding:5px 8px;border-radius:4px;">ดู / พิมพ์</button>
+        <button type="button" class="del" style="background:none;border:1px solid var(--line);padding:5px 8px;border-radius:4px;">✕ ลบ</button>
+      </div>`;
+    row.querySelector('.view').onclick=()=>viewHistoryBill(idx);
+    row.querySelector('.del').onclick=()=>deleteHistoryBill(idx);
+    panel.appendChild(row);
+  });
+}
+
+function viewHistoryBill(idx){
+  if(workingDraft===null) workingDraft=captureCurrentBill();
+  const bill=billHistory[idx];
+  loadBill(bill);
+  document.getElementById('viewingBillNo').textContent=bill.billNo||'-';
+  document.getElementById('viewingBanner').style.display='flex';
+}
+
+function deleteHistoryBill(idx){
+  if(!confirm('ลบบิลนี้ออกจากประวัติ? การลบไม่สามารถย้อนกลับได้')) return;
+  const deletedNo=billHistory[idx]?.billNo||'-';
+  billHistory.splice(idx,1);
+  renderHistory();
+  if(document.getElementById('viewingBanner').style.display==='flex' &&
+     document.getElementById('viewingBillNo').textContent===deletedNo){
+    if(workingDraft){loadBill(workingDraft);workingDraft=null;}
+    document.getElementById('viewingBanner').style.display='none';
+  }
+}
+
+document.getElementById('backToCurrentBtn').onclick=()=>{
+  if(workingDraft){loadBill(workingDraft);workingDraft=null;}
+  document.getElementById('viewingBanner').style.display='none';
+};
+
+document.getElementById('historyToggle').onclick=()=>{
+  const panel=document.getElementById('historyPanel');
+  panel.style.display=panel.style.display==='block'?'none':'block';
+};
+
+discountInput.addEventListener('input',recalcTotals);
+shopNameInput.addEventListener('input',()=>{});
+
+document.getElementById('addItemBtn').onclick=()=>makeRow(itemsBody,false);
+document.getElementById('addReturnBtn').onclick=()=>makeRow(returnsBody,true);
+document.getElementById('printBtn').onclick=()=>window.print();
+
+function setToday(){
+  billDateInput.value=new Date().toISOString().slice(0,10);
+}
+
+function nextBillNo(){
+  const cur=billNoInput.value.trim();
+  if(/^\d+$/.test(cur)){
+    const n=parseInt(cur,10)+1;
+    billNoInput.value=String(n).padStart(cur.length,'0');
+  }else{
+    billNoInput.value='';
+  }
+}
+
+document.getElementById('newBillBtn').onclick=()=>{
+  const hasContent=itemsBody.children.length||returnsBody.children.length;
+  if(hasContent) billHistory.push(captureCurrentBill());
+  renderHistory();
+  workingDraft=null;
+  document.getElementById('viewingBanner').style.display='none';
+
+  nextBillNo();
+  discountInput.value='';
+  noteInput.value='';
+  signerInput.value='';
+  itemsBody.innerHTML='';
+  returnsBody.innerHTML='';
+  makeRow(itemsBody,false);
+  makeRow(itemsBody,false);
+  setToday();
+  recalcTotals();
+};
+
+// เริ่มต้น
+makeRow(itemsBody,false);
+makeRow(itemsBody,false);
+setToday();
+recalcTotals();
+renderHistory();
+</script>
+</body>
+</html>
